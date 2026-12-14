@@ -1,8 +1,7 @@
 import SankeyAdapter from './SankeyAdapter.js'
-import {compressToEncodedURIComponent} from 'lz-string';
 
 class SenNetAdapter extends SankeyAdapter {
-    
+
     constructor(context, ops = {}) {
         super(context, ops);
         this.facetsMap = {
@@ -66,9 +65,13 @@ class SenNetAdapter extends SankeyAdapter {
      * @param {object} d
      * @returns {string|string}
      */
-    onNodeBuildCssCallback(d, type = 'node'){
+    onNodeBuildCssCallback(d, type = 'node') {
         if (this.eq(d.columnName, this.ctx.validFilterMap.dataset_type) || this.eq(d.columnName, this.ctx.validFilterMap.analyte_class)) {
-            const assay = this.captureByKeysValue({matchKey: d.columnName, matchValue: d.name, keepKey: 'dataset_type_description'}, this.ctx.rawData)
+            const assay = this.captureByKeysValue({
+                matchKey: d.columnName,
+                matchValue: d.name,
+                keepKey: 'dataset_type_description'
+            }, this.ctx.rawData)
             return assay.length <= 0 ? `c-sankey__entity--default c-sankey__${type}--default` : ''
         }
         return ''
@@ -79,7 +82,7 @@ class SenNetAdapter extends SankeyAdapter {
      * @param {object} d
      * @returns {string|string}
      */
-    onLinkBuildCssCallback(d){
+    onLinkBuildCssCallback(d) {
         return this.onNodeBuildCssCallback(d.source, 'link')
     }
 
@@ -88,11 +91,12 @@ class SenNetAdapter extends SankeyAdapter {
      * @param {object} d
      */
     goToFromLink(d) {
-        const source= this.goTo(d.source)
+        const source = this.goTo(d.source)
         const target = this.goTo(d.target)
         console.log('ts', source, target)
-        SankeyAdapter.log('goToFromLink', {data: `${source.filter};${target.filter}${source.addFilters}`})
-        const filters = this.encodeSearchQueryParam(`${source.filter};${target.filter}${source.addFilters}`)
+        const filterString = `${source.filter};${target.filter}${source.addFilters}`
+        SankeyAdapter.log('goToFromLink', {data: filterString})
+        const filters = this.encodeSearchQueryParam(this.buildSearchState(filterString))
         if (source.baseUrl && target.baseUrl) {
             this.openUrl(`${source.baseUrl}${filters}`)
         }
@@ -104,8 +108,12 @@ class SenNetAdapter extends SankeyAdapter {
      */
     goToFromNode(d) {
         const {baseUrl, filter, addFilters} = this.goTo(d)
-        const filters = this.encodeSearchQueryParam(`${filter}${addFilters}`)
+
         if (baseUrl) {
+            const filters = this.encodeSearchQueryParam(
+                this.buildSearchState(`${filter}${addFilters}`)
+            )
+
             this.openUrl(`${baseUrl}${filters}`)
         }
     }
@@ -116,15 +124,19 @@ class SenNetAdapter extends SankeyAdapter {
      */
     goTo(d) {
         let col = this.filterMap[d.columnName]
-        
+
         let values = [d.name]
-        
+
         if (col === 'organ') {
             values = this.ctx.organsDictByCategory[d.name]
         }
-       
+
         if (col === 'dataset_type' || col === 'analyte_class') {
-            values = this.captureByKeysValue({matchKey: d.columnName, matchValue: d.name, keepKey: 'dataset_type_description'}, this.ctx.rawData)
+            values = this.captureByKeysValue({
+                matchKey: d.columnName,
+                matchValue: d.name,
+                keepKey: 'dataset_type_description'
+            }, this.ctx.rawData)
             // It should point to the dataset_type even if col is analyte_class
             col = 'dataset_type'
         }
@@ -142,19 +154,21 @@ class SenNetAdapter extends SankeyAdapter {
     }
 
     /**
-     * Encodes search query parameters for the URL
-     * @param {string} uriComponent - The URI component containing filters
-     * @returns {string} - The encoded search query parameter
+     * Builds the SenNet search state from filter parameters.
+     * @param {string} uriComponent - Semicolon-separated filters
+     * @returns {object}
      */
-    encodeSearchQueryParam(uriComponent) {
+    buildSearchState(uriComponent) {
         const state = {
             n: 20,
             f: []
         }
 
         const strFilters = uriComponent.split(';').map(f => f.trim())
+
         for (const f of strFilters) {
             const [field, values] = f.split('=')
+
             if (field && values) {
                 state.f.push({
                     field: field.trim(),
@@ -164,12 +178,13 @@ class SenNetAdapter extends SankeyAdapter {
             }
         }
 
-        return compressToEncodedURIComponent(JSON.stringify(state))
+        return state
     }
 }
 
 try {
     window.SenNetAdapter = SenNetAdapter
-} catch (e) {}
+} catch (e) {
+}
 
 export default SenNetAdapter
