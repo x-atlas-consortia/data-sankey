@@ -1,4 +1,5 @@
 import Util from '../util/Util.js'
+import {compressToEncodedURIComponent} from 'lz-string'
 
 class SankeyAdapter {
 
@@ -9,6 +10,15 @@ class SankeyAdapter {
     }
 
     /**
+     * Compresses an object into a URL-safe encoded string.
+     * @param {object} state - Search state to compress
+     * @returns {string}
+     */
+    encodeSearchQueryParam(state) {
+        return compressToEncodedURIComponent(JSON.stringify(state))
+    }
+
+    /**
      * Checks equality.
      * @param s1
      * @param s2
@@ -16,7 +26,7 @@ class SankeyAdapter {
      * @returns {boolean}
      */
     eq(s1, s2, insensitive = true) {
-       return Util.eq(s1, s2, insensitive)
+        return Util.eq(s1, s2, insensitive)
     }
 
     /**
@@ -57,7 +67,7 @@ class SankeyAdapter {
         needles = needles.split(',')
         let values = new Set()
         const validFilters = {
-            [this.ctx.validFilterMap[col]] : needles
+            [this.ctx.validFilterMap[col]]: needles
         }
 
         this.ctx.filteredData.forEach((row, index) => {
@@ -91,7 +101,7 @@ class SankeyAdapter {
      * @returns {string}
      */
     getEnv() {
-       return SankeyAdapter.isLocal() && !this.ops.isProd  ? 'getDevEnv' : 'getProdEnv'
+        return SankeyAdapter.isLocal() && !this.ops.isProd ? 'getDevEnv' : 'getProdEnv'
     }
 
     /**
@@ -116,10 +126,10 @@ class SankeyAdapter {
         this.ops.urls = this.ops.urls || {}
         let urls = this[envFn]()
         Object.assign(urls, this.ops.urls)
-        
+
         return urls
     }
-    
+
     /**
      * Checks if running in local or dev env
      * @returns {boolean}

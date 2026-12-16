@@ -4,7 +4,6 @@ class HuBMAPAdapter extends SankeyAdapter {
 
     constructor(context, ops = {}) {
         super(context, ops);
-        this.checkDependencies()
         this.facetsMap = {
             organ: 'origin_samples_unique_mapped_organs',
         }
@@ -67,17 +66,6 @@ class HuBMAPAdapter extends SankeyAdapter {
     }
 
     /**
-     * Checks if required dependency is loaded.
-     */
-    checkDependencies() {
-        try {
-            const dep = LZString?.compressToEncodedURIComponent || LZString
-        } catch (e) {
-            console.error('HuBMAPAdapter > LZString library not loaded. Please include the script at src: https://unpkg.com/lz-string@1.5.0/libs/lz-string.js')
-        }
-    }
-
-    /**
      * Creates a HM Portal compatible hierarchical filter part
      * @param fieldValues
      * @param field
@@ -105,10 +93,10 @@ class HuBMAPAdapter extends SankeyAdapter {
      * @returns {string}
      */
     buildSearchLink({ entityType, filters }) {
-        this.checkDependencies()
         const search = filters
-            ? `?${LZString.compressToEncodedURIComponent(JSON.stringify({ filters }))}`
-            : ""
+            ? `?${this.encodeSearchQueryParam({ filters })}`
+            : ''
+
         return `search/${entityType.toLowerCase()}s${search}`
     }
 
