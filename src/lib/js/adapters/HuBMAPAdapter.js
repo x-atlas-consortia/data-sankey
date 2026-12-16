@@ -4,7 +4,6 @@ class HuBMAPAdapter extends SankeyAdapter {
 
     constructor(context, ops = {}) {
         super(context, ops);
-        this.checkDependencies()
         this.facetsMap = {
             organ: 'origin_samples_unique_mapped_organs',
         }
